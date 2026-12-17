@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semester 6 · Elective Timetable Planner</title>
+<style>
+:root{--ink:#18314e;--muted:#63748a;--border:#dce4ed;--surface:#fff;--bg:#f3f6fa;--accent:#155d92;--good:#14764b;--bad:#b12c3b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink)}
+header{background:#132d4d;color:white;padding:28px max(22px,calc((100vw - 1450px)/2));border-bottom:4px solid #4d9dc9}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:1.7px;color:#b8d4e9;font-weight:750}
+h1{font-size:clamp(24px,4vw,38px);margin:4px 0 3px;line-height:1.15;letter-spacing:-1px}
+.subtitle{color:#c8d8e8;font-size:14px;margin:0}
+main{max-width:1494px;margin:auto;padding:22px 22px 35px}
+.panel{background:white;border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:17px;box-shadow:0 4px 15px #243d5910}
+.section-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+h2{font-size:19px;line-height:1.2;margin:0}h3{font-size:15px;margin:0 0 7px}.hint{font-size:12px;color:var(--muted);margin:4px 0 0}
+.select-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+label{display:block;font-weight:750;font-size:12px;color:#53667e;margin-bottom:6px}
+select{width:100%;color:var(--ink);height:43px;background:#f8fafc;border:1px solid #c4d2df;border-radius:7px;padding:0 9px;font:14px system-ui;cursor:pointer}
+select:focus,button:focus-visible,input:focus-visible{outline:3px solid #86bedc;outline-offset:2px}
+.meta{font-size:12px;color:var(--muted);min-height:34px;padding:5px 2px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+button{border:1px solid #cbd8e5;border-radius:8px;padding:9px 13px;cursor:pointer;background:white;color:var(--ink);font:650 13px system-ui;white-space:nowrap}
+button:hover{background:#eff5fa}button.primary{background:var(--accent);border-color:var(--accent);color:white}button.primary:hover{background:#114b77}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:17px}
+.stat{background:#fff;border:1px solid var(--border);padding:12px 15px;border-radius:11px}
+.stat span{display:block;color:var(--muted);font-size:12px;font-weight:650}.stat strong{font-size:25px;line-height:1.25;display:block;font-variant-numeric:tabular-nums}
+.stat strong.good{color:var(--good)}.stat strong.bad{color:var(--bad)}
+.status{padding:11px 13px;border-radius:8px;margin:0 0 14px;font-size:13px;background:#e7f5ed;color:#155e3d;border:1px solid #b8e1cb}
+.status.warn{background:#fff6e4;color:#855309;border-color:#f0d49a}
+.status.error{background:#fff0f0;color:#942c37;border-color:#efb9bd}
+.status ul{margin:6px 0 0;padding-left:19px}
+.legend{display:flex;flex-wrap:wrap;gap:7px 16px;margin-bottom:14px;font-size:12px}
+.legend-item{display:flex;align-items:center;gap:6px}.dot{height:11px;width:11px;border-radius:3px;flex:none}
+.table-wrap{overflow-x:auto;max-width:100%;border:1px solid var(--border);border-radius:9px}
+table{min-width:1140px;width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
+caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+th,td{border-right:1px solid #e1e7ee;border-bottom:1px solid #e1e7ee;text-align:center;vertical-align:middle}
+thead th{background:#17375c;color:#fff;font-size:12px;font-weight:700;padding:9px 3px;line-height:1.35}thead th .end{display:block;font-size:10px;color:#cddcee;font-weight:500}
+th:first-child{width:99px;position:sticky;left:0;z-index:2}
+thead th:first-child{z-index:3}tbody th{background:#e9eef6;font-size:12px;text-transform:uppercase;letter-spacing:.2px}
+td{height:93px;background:#fbfcfe;padding:4px;overflow-wrap:anywhere}
+td:last-child,th:last-child{border-right:0}tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+td.free{color:#9aa8b7;font-size:11px}.slot{font-size:10px;opacity:.8;display:block;font-weight:650;margin-top:3px}
+td.lunch{background:#e8edf2;color:#647589;font-size:11px;font-weight:700;letter-spacing:.5px}
+.block{border-radius:5px;background:var(--fill);color:var(--fg);border-left:3px solid var(--fg);padding:6px 3px;font-size:11px;font-weight:750;line-height:1.25;margin:2px 0;min-height:50px;display:flex;flex-direction:column;justify-content:center}
+.block small{display:block;font-size:9px;font-weight:600;margin-top:4px;opacity:.85}
+td.conflict{background:#ffe4e4;box-shadow:inset 0 0 0 2px #d74747;vertical-align:top}
+td.conflict .block{min-height:0}
+.tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.tools label{margin:0;display:flex;gap:6px;align-items:center;font-weight:500;font-size:12px}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.course-list{margin:0;padding:0;list-style:none}
+.course-list li{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid #e8edf3}.course-list li:last-child{border-bottom:0}
+.course-title{font-weight:700;font-size:13px;display:block}.course-detail{color:var(--muted);font-size:12px;display:block}.credits{font-weight:750;white-space:nowrap}
+.notes{font-size:12px;color:var(--muted);line-height:1.65;margin:0}.notes li{margin-bottom:4px}
+footer{color:var(--muted);font-size:11px;text-align:center;margin-top:12px}
+@media(max-width:1000px){.select-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){header{padding:22px 16px}main{padding:12px}.panel{padding:13px}.select-grid{grid-template-columns:1fr;gap:7px}.meta{min-height:0;margin-bottom:5px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{padding:10px}.summary{grid-template-columns:1fr}.tools{gap:8px}.section-head{align-items:flex-start}}
+@media print{@page{size:A3 landscape;margin:9mm}body{background:white}header{background:white!important;color:#17375c;padding:0 0 12px;border:0}header .eyebrow,header .subtitle{color:#52647c}main{padding:0;max-width:none}#selectors,.tools,footer{display:none!important}.panel{box-shadow:none;margin-bottom:10px;padding:12px;break-inside:avoid}.table-wrap{overflow:visible}table{min-width:0}th:first-child{position:static}td{height:75px}.block{font-size:10px;min-height:36px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.stats{margin-bottom:10px}.notes{font-size:10px}}
+.runtime-notice{background:#fff6e4;border:1px solid #e9c47d;color:#794709;border-radius:10px;padding:14px 16px;margin-bottom:16px;font-size:13px}.runtime-notice[hidden]{display:none}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">IIITDM Kancheepuram · ME24I1</div><h1>Semester 6 timetable planner</h1><p class="subtitle">ME DD AI & Robotics · Jan–May 2027</p></header>
+<main>
+<div id="runtimeNotice" role="status" class="runtime-notice"><strong>Interactive planner not running yet.</strong> If this message stays visible, your file viewer may be blocking JavaScript. Download the HTML and open in Chrome or another full browser. The original selection is shown as a static preview.</div>
+<section class="panel" id="selectors">
+<div class="section-head"><div><h2>Choose your electives</h2><p class="hint">Two mechanical professional electives and two open electives from any listed department, including Mechanical Engineering.</p></div><div class="actions"><button id="reset">Restore original choices</button><button id="clear">Clear electives</button></div></div>
+<div class="select-grid">
+<div><label for="p0">Professional elective 1</label><select id="p0"><option value="">— Select elective —</option><optgroup label="Mechanical Engineering"><option value="25ME5012" selected>25ME5012 · IIoT and Information Systems in Manufacturing [4 cr]</option><option value="ME5109" disabled>ME5109 · Inverse Problems in Engineering [4 cr]</option><option value="ME5105">ME5105 · Advanced Geometric Modelling and CAD [4 cr]</option><option value="ME5112">ME5112 · Finite Element Analysis [4 cr]</option><option value="ME5128">ME5128 · Thermal Management in EV [4 cr]</option><option value="25ME5013">25ME5013 · Sustainable Manufacturing [4 cr]</option><option value="ME5130">ME5130 · Continuum Mechanics and Applications [4 cr]</option><option value="ME5129">ME5129 · Advanced Fluid Mechanics [4 cr]</option><option value="ME5104">ME5104 · Computational Fluid Dynamics [4 cr]</option><option value="25ME5009" disabled>25ME5009 · Intelligent Robotic Systems [4 cr] — Excluded: overlaps your future core course</option></optgroup></select><div id="p0meta" class="meta">F / Lab J1, J2 · Exam F</div></div>
+<div><label for="p1">Professional elective 2</label><select id="p1"><option value="">— Select elective —</option><optgroup label="Mechanical Engineering"><option value="25ME5012" disabled>25ME5012 · IIoT and Information Systems in Manufacturing [4 cr]</option><option value="ME5109" selected>ME5109 · Inverse Problems in Engineering [4 cr]</option><option value="ME5105">ME5105 · Advanced Geometric Modelling and CAD [4 cr]</option><option value="ME5112">ME5112 · Finite Element Analysis [4 cr]</option><option value="ME5128">ME5128 · Thermal Management in EV [4 cr]</option><option value="25ME5013">25ME5013 · Sustainable Manufacturing [4 cr]</option><option value="ME5130">ME5130 · Continuum Mechanics and Applications [4 cr]</option><option value="ME5129">ME5129 · Advanced Fluid Mechanics [4 cr]</option><option value="ME5104">ME5104 · Computational Fluid Dynamics [4 cr]</option><option value="25ME5009" disabled>25ME5009 · Intelligent Robotic Systems [4 cr] — Excluded: overlaps your future core course</option></optgroup></select><div id="p1meta" class="meta">A · Exam A</div></div>
+<div><label for="o0">Open elective 1</label><select id="o0"><option value="">— Select elective —</option><optgroup label="Mechanical Engineering"><option value="25ME5012" disabled>25ME5012 · IIoT and Information Systems in Manufacturing [4 cr]</option><option value="ME5109" disabled>ME5109 · Inverse Problems in Engineering [4 cr]</option><option value="ME5105">ME5105 · Advanced Geometric Modelling and CAD [4 cr]</option><option value="ME5112">ME5112 · Finite Element Analysis [4 cr]</option><option value="ME5128">ME5128 · Thermal Management in EV [4 cr]</option><option value="25ME5013">25ME5013 · Sustainable Manufacturing [4 cr]</option><option value="ME5130">ME5130 · Continuum Mechanics and Applications [4 cr]</option><option value="ME5129">ME5129 · Advanced Fluid Mechanics [4 cr]</option><option value="ME5104">ME5104 · Computational Fluid Dynamics [4 cr]</option><option value="25ME5009" disabled>25ME5009 · Intelligent Robotic Systems [4 cr] — Excluded: overlaps your future core course</option></optgroup><optgroup label="Computer Science &amp; Engineering"><option value="CS6104">CS6104 · Deep Representation Learning [4 cr]</option><option value="CS6100">CS6100 · Network System Design [4 cr]</option><option value="CS6107">CS6107 · Digital Image Processing [4 cr]</option><option value="CS5011" selected>CS5011 · Information Security [4 cr]</option><option value="CS5015">CS5015 · Human Computer Interaction [4 cr]</option><option value="CS3008">CS3008 · Deep Learning [4 cr]</option><option value="25CS5005">25CS5005 · Generative AI and LLMs [4 cr]</option><option value="CS5013">CS5013 · High Performance Computing [4 cr]</option><option value="INT501">INT501 · Optimization Techniques [3 cr]</option><option value="CS5110">CS5110 · Malware Analysis [4 cr]</option><option value="CS5005">CS5005 · IIoT and Cloud Computing [4 cr]</option><option value="CS5014">CS5014 · Software Engineering and Testing [4 cr]</option><option value="CS3009">CS3009 · Reinforcement Learning [4 cr]</option><option value="CS5112">CS5112 · Interactive Theorem Proving and Program Verification [4 cr]</option><option value="CS5113">CS5113 · Introduction to Blockchain Technology [4 cr]</option><option value="CS5111" disabled>CS5111 · Modern Cryptography [4 cr]</option><option value="CS5107">CS5107 · Reconfigurable Computing [4 cr]</option><option value="CS5104">CS5104 · Introduction to Biometrics [4 cr]</option><option value="CS5117" disabled>CS5117 · Online Learning Algorithms [4 cr] — PhD only</option></optgroup><optgroup label="Electronics &amp; Communication / interdisciplinary"><option value="EC5100">EC5100 · Fiber Optic Communication System Design [4 cr]</option><option value="EC5118">EC5118 · Power Electronics [4 cr]</option><option value="EC6104">EC6104 · Quantum Computing and Technology [4 cr]</option><option value="EC5025">EC5025 · Switched Mode Power Converters [4 cr]</option><option value="EC5102">EC5102 · SOC Low Power Design and Verification [4 cr]</option><option value="ID5100">ID5100 · Energy Storages and Electric Vehicle Systems [4 cr]</option><option value="BM5100">BM5100 · Biomedical Instrumentation [4 cr]</option><option value="25EC5017">25EC5017 · Antenna Theory and Design [4 cr]</option><option value="25EC5016">25EC5016 · Wireless Communication [4 cr]</option><option value="25EC5018">25EC5018 · RF System Design [4 cr]</option><option value="EC5113">EC5113 · Electromagnetic Interference and Compatibility [4 cr]</option><option value="BM5101">BM5101 · Introduction to Biomedical Optics [4 cr]</option><option value="EC4102" disabled>EC4102 · Sensors and Embedded Systems [4 cr] — Only for Minor in IoT students</option></optgroup><optgroup label="Science &amp; Humanities"><option value="OPTO">Optoelectronic Devices [3 cr]</option><option value="FIBER">Fiber Optics in Communication [3 cr]</option><option value="25PH2006">25PH2006 · Introduction to Quantum Mechanics [4 cr]</option><option value="MA6103" disabled>MA6103 · Stochastic Process [4 cr] — PhD only</option><option value="PH5103" disabled>PH5103 · Introductory Quantum Science for Engineers [4 cr] — PhD only</option><option value="PH6100" disabled>PH6100 · Materials Design for Sensor Systems [4 cr] — PhD only</option><option value="MAT501" disabled>MAT501 · Graph Theory [4 cr] — PhD only</option></optgroup><optgroup label="Interdisciplinary Design &amp; Innovation"><option value="DS5102">DS5102 · Embedded Kinetic Artwork [3 cr]</option><option value="DS5101">DS5101 · Design of Medical Devices [3 cr]</option><option value="BT5100">BT5100 · Design of Artificial Organs [4 cr]</option><option value="DS5100">DS5100 · Design of Hybrid and Electric Vehicles [3 cr]</option></optgroup></select><div id="o0meta" class="meta">E · Exam E</div></div>
+<div><label for="o1">Open elective 2</label><select id="o1"><option value="">— Select elective —</option><optgroup label="Mechanical Engineering"><option value="25ME5012" disabled>25ME5012 · IIoT and Information Systems in Manufacturing [4 cr]</option><option value="ME5109" disabled>ME5109 · Inverse Problems in Engineering [4 cr]</option><option value="ME5105">ME5105 · Advanced Geometric Modelling and CAD [4 cr]</option><option value="ME5112">ME5112 · Finite Element Analysis [4 cr]</option><option value="ME5128">ME5128 · Thermal Management in EV [4 cr]</option><option value="25ME5013">25ME5013 · Sustainable Manufacturing [4 cr]</option><option value="ME5130">ME5130 · Continuum Mechanics and Applications [4 cr]</option><option value="ME5129">ME5129 · Advanced Fluid Mechanics [4 cr]</option><option value="ME5104">ME5104 · Computational Fluid Dynamics [4 cr]</option><option value="25ME5009" disabled>25ME5009 · Intelligent Robotic Systems [4 cr] — Excluded: overlaps your future core course</option></optgroup><optgroup label="Computer Science &amp; Engineering"><option value="CS6104">CS6104 · Deep Representation Learning [4 cr]</option><option value="CS6100">CS6100 · Network System Design [4 cr]</option><option value="CS6107">CS6107 · Digital Image Processing [4 cr]</option><option value="CS5011" disabled>CS5011 · Information Security [4 cr]</option><option value="CS5015">CS5015 · Human Computer Interaction [4 cr]</option><option value="CS3008">CS3008 · Deep Learning [4 cr]</option><option value="25CS5005">25CS5005 · Generative AI and LLMs [4 cr]</option><option value="CS5013">CS5013 · High Performance Computing [4 cr]</option><option value="INT501">INT501 · Optimization Techniques [3 cr]</option><option value="CS5110">CS5110 · Malware Analysis [4 cr]</option><option value="CS5005">CS5005 · IIoT and Cloud Computing [4 cr]</option><option value="CS5014">CS5014 · Software Engineering and Testing [4 cr]</option><option value="CS3009">CS3009 · Reinforcement Learning [4 cr]</option><option value="CS5112">CS5112 · Interactive Theorem Proving and Program Verification [4 cr]</option><option value="CS5113">CS5113 · Introduction to Blockchain Technology [4 cr]</option><option value="CS5111" selected>CS5111 · Modern Cryptography [4 cr]</option><option value="CS5107">CS5107 · Reconfigurable Computing [4 cr]</option><option value="CS5104">CS5104 · Introduction to Biometrics [4 cr]</option><option value="CS5117" disabled>CS5117 · Online Learning Algorithms [4 cr] — PhD only</option></optgroup><optgroup label="Electronics &amp; Communication / interdisciplinary"><option value="EC5100">EC5100 · Fiber Optic Communication System Design [4 cr]</option><option value="EC5118">EC5118 · Power Electronics [4 cr]</option><option value="EC6104">EC6104 · Quantum Computing and Technology [4 cr]</option><option value="EC5025">EC5025 · Switched Mode Power Converters [4 cr]</option><option value="EC5102">EC5102 · SOC Low Power Design and Verification [4 cr]</option><option value="ID5100">ID5100 · Energy Storages and Electric Vehicle Systems [4 cr]</option><option value="BM5100">BM5100 · Biomedical Instrumentation [4 cr]</option><option value="25EC5017">25EC5017 · Antenna Theory and Design [4 cr]</option><option value="25EC5016">25EC5016 · Wireless Communication [4 cr]</option><option value="25EC5018">25EC5018 · RF System Design [4 cr]</option><option value="EC5113">EC5113 · Electromagnetic Interference and Compatibility [4 cr]</option><option value="BM5101">BM5101 · Introduction to Biomedical Optics [4 cr]</option><option value="EC4102" disabled>EC4102 · Sensors and Embedded Systems [4 cr] — Only for Minor in IoT students</option></optgroup><optgroup label="Science &amp; Humanities"><option value="OPTO">Optoelectronic Devices [3 cr]</option><option value="FIBER">Fiber Optics in Communication [3 cr]</option><option value="25PH2006">25PH2006 · Introduction to Quantum Mechanics [4 cr]</option><option value="MA6103" disabled>MA6103 · Stochastic Process [4 cr] — PhD only</option><option value="PH5103" disabled>PH5103 · Introductory Quantum Science for Engineers [4 cr] — PhD only</option><option value="PH6100" disabled>PH6100 · Materials Design for Sensor Systems [4 cr] — PhD only</option><option value="MAT501" disabled>MAT501 · Graph Theory [4 cr] — PhD only</option></optgroup><optgroup label="Interdisciplinary Design &amp; Innovation"><option value="DS5102">DS5102 · Embedded Kinetic Artwork [3 cr]</option><option value="DS5101">DS5101 · Design of Medical Devices [3 cr]</option><option value="BT5100">BT5100 · Design of Artificial Organs [4 cr]</option><option value="DS5100">DS5100 · Design of Hybrid and Electric Vehicles [3 cr]</option></optgroup></select><div id="o1meta" class="meta">B · Exam B</div></div>
+</div></section>
+<div class="stats" id="stats" aria-live="polite"><div class="stat"><span>Total credits</span><strong class="">21</strong></div><div class="stat"><span>Electives selected</span><strong class="">4/4</strong></div><div class="stat"><span>Occupied periods/week</span><strong class="">22</strong></div><div class="stat"><span>Class clashes</span><strong class="good">0</strong></div><div class="stat"><span>Exam slot clashes</span><strong class="good">0</strong></div></div>
+<section class="panel">
+<div class="section-head"><div><h2>Weekly timetable</h2><p class="hint">Days on the left · 24-hour time (IST) across the top</p></div><div class="tools"><label><input type="checkbox" id="showSlots" checked>Show free slot codes</label><button id="print">Print / PDF</button><button id="png" class="primary">Download PNG</button></div></div>
+<div id="status" class="status" aria-live="polite"><strong>No known class or exam-slot clashes</strong> · Subject to IPR and any unlisted tutorial or exam timings.</div>
+<div id="legend" class="legend"><span class="legend-item"><span class="dot" style="background:#1d4b97"></span>IIoT and Information Systems in Manufacturing</span><span class="legend-item"><span class="dot" style="background:#12686a"></span>Inverse Problems in Engineering</span><span class="legend-item"><span class="dot" style="background:#9f2738"></span>Information Security</span><span class="legend-item"><span class="dot" style="background:#62359b"></span>Modern Cryptography</span><span class="legend-item"><span class="dot" style="background:#22653a"></span>Prototyping and Testing</span><span class="legend-item"><span class="dot" style="background:#9c570e"></span>Professional Communication</span></div>
+<div class="table-wrap" tabindex="0" aria-label="Scrollable timetable"><table id="timetable"><thead><tr><th scope="col">Day / Time</th><th scope="col">08:00<span class="end">08:50</span></th><th scope="col">09:00<span class="end">09:50</span></th><th scope="col">10:00<span class="end">10:50</span></th><th scope="col">11:00<span class="end">11:50</span></th><th scope="col">12:00<span class="end">12:50</span></th><th scope="col">13:00<span class="end">13:50</span></th><th scope="col">14:00<span class="end">14:50</span></th><th scope="col">15:00<span class="end">15:50</span></th><th scope="col">16:00<span class="end">16:50</span></th><th scope="col">17:00<span class="end">17:50</span></th></tr></thead><tbody><tr><th scope="row">Monday</th><td class=""><div class="block" style="--fill:#d7f3f2;--fg:#12686a" title="Inverse Problems in Engineering · Theory">Inverse Problems<small>A</small></div></td><td class=""><div class="block" style="--fill:#dceaff;--fg:#1d4b97" title="IIoT and Information Systems in Manufacturing · Theory">IIoT<small>F</small></div></td><td class="free">Free<span class="slot">D</span></td><td class=""><div class="block" style="--fill:#ede2fa;--fg:#62359b" title="Modern Cryptography · Theory">Modern Cryptography<small>B</small></div></td><td class="free">Free<span class="slot">G</span></td><td class="lunch">LUNCH</td><td class="free">Free<span class="slot">H1</span></td><td class="free">Free<span class="slot">H2</span></td><td class="free">Free<span class="slot">H3</span></td><td class="free">Free<span class="slot">X1</span></td></tr><tr><th scope="row">Tuesday</th><td class=""><div class="block" style="--fill:#ede2fa;--fg:#62359b" title="Modern Cryptography · Theory">Modern Cryptography<small>B</small></div></td><td class="free">Free<span class="slot">G</span></td><td class=""><div class="block" style="--fill:#fce3e5;--fg:#9f2738" title="Information Security · Theory">Information Security<small>E</small></div></td><td class="free">Free<span class="slot">C</span></td><td class=""><div class="block" style="--fill:#d7f3f2;--fg:#12686a" title="Inverse Problems in Engineering · Theory">Inverse Problems<small>A</small></div></td><td class="lunch">LUNCH</td><td class=""><div class="block" style="--fill:#fff0d8;--fg:#9c570e" title="Professional Communication · Practice">Professional Communication<small>I1</small></div></td><td class=""><div class="block" style="--fill:#fff0d8;--fg:#9c570e" title="Professional Communication · Practice">Professional Communication<small>I2</small></div></td><td class="free">Free<span class="slot">I3</span></td><td class="free">Free<span class="slot">X2</span></td></tr><tr><th scope="row">Wednesday</th><td class="free">Free<span class="slot">C</span></td><td class=""><div class="block" style="--fill:#d7f3f2;--fg:#12686a" title="Inverse Problems in Engineering · Theory">Inverse Problems<small>A</small></div></td><td class=""><div class="block" style="--fill:#dceaff;--fg:#1d4b97" title="IIoT and Information Systems in Manufacturing · Theory">IIoT<small>F</small></div></td><td class="free">Free<span class="slot">D</span></td><td class=""><div class="block" style="--fill:#ede2fa;--fg:#62359b" title="Modern Cryptography · Theory">Modern Cryptography<small>B</small></div></td><td class="lunch">LUNCH</td><td class=""><div class="block" style="--fill:#dceaff;--fg:#1d4b97" title="IIoT and Information Systems in Manufacturing · Lab">IIoT · Lab<small>J1</small></div></td><td class=""><div class="block" style="--fill:#dceaff;--fg:#1d4b97" title="IIoT and Information Systems in Manufacturing · Lab">IIoT · Lab<small>J2</small></div></td><td class="free">Free<span class="slot">J3</span></td><td class="free">Free<span class="slot">X3</span></td></tr><tr><th scope="row">Thursday</th><td class="free">Free<span class="slot">D</span></td><td class=""><div class="block" style="--fill:#ede2fa;--fg:#62359b" title="Modern Cryptography · Theory">Modern Cryptography<small>B</small></div></td><td class=""><div class="block" style="--fill:#fff0d8;--fg:#9c570e" title="Professional Communication · Theory">Professional Communication<small>G</small></div></td><td class=""><div class="block" style="--fill:#fce3e5;--fg:#9f2738" title="Information Security · Theory">Information Security<small>E</small></div></td><td class="free">Free<span class="slot">C</span></td><td class="lunch">LUNCH</td><td class=""><div class="block" style="--fill:#dff2e3;--fg:#22653a" title="Prototyping and Testing · Practice">Prototyping &amp; Testing<small>K1</small></div></td><td class=""><div class="block" style="--fill:#dff2e3;--fg:#22653a" title="Prototyping and Testing · Practice">Prototyping &amp; Testing<small>K2</small></div></td><td class=""><div class="block" style="--fill:#dff2e3;--fg:#22653a" title="Prototyping and Testing · Practice">Prototyping &amp; Testing<small>K3</small></div></td><td class="free">Free<span class="slot">X4</span></td></tr><tr><th scope="row">Friday</th><td class=""><div class="block" style="--fill:#fce3e5;--fg:#9f2738" title="Information Security · Theory">Information Security<small>E</small></div></td><td class="free">Free<span class="slot">C</span></td><td class=""><div class="block" style="--fill:#d7f3f2;--fg:#12686a" title="Inverse Problems in Engineering · Theory">Inverse Problems<small>A</small></div></td><td class=""><div class="block" style="--fill:#dceaff;--fg:#1d4b97" title="IIoT and Information Systems in Manufacturing · Theory">IIoT<small>F</small></div></td><td class="free">Free<span class="slot">D</span></td><td class="lunch">LUNCH</td><td class="free">Free<span class="slot">L1</span></td><td class="free">Free<span class="slot">L2</span></td><td class="free">Free<span class="slot">L3</span></td><td class="free">Free<span class="slot">X5</span></td></tr></tbody></table></div>
+<p class="hint">Scroll horizontally on smaller screens. Red cells indicate overlapping classes.</p>
+</section>
+<section class="panel summary">
+<div><h2>Selected courses</h2><ul class="course-list" id="courseList"><li><div><span class="course-title">25ME5012 · IIoT and Information Systems in Manufacturing</span><span class="course-detail">F / Lab J1, J2 · Dr. Senthilkumaran K. · Exam F</span></div><span class="credits">4 cr</span></li><li><div><span class="course-title">ME5109 · Inverse Problems in Engineering</span><span class="course-detail">A · Dr. Shubhankar Chakraborty · Exam A</span></div><span class="credits">4 cr</span></li><li><div><span class="course-title">CS5011 · Information Security</span><span class="course-detail">E · Dr. Pradeep Kumar · Exam E</span></div><span class="credits">4 cr</span></li><li><div><span class="course-title">CS5111 · Modern Cryptography</span><span class="course-detail">B · Dr. Amalan · Exam B</span></div><span class="credits">4 cr</span></li><li><div><span class="course-title">DS3001 · Prototyping and Testing</span><span class="course-detail">Lab K1, K2, K3 · Adjunct</span></div><span class="credits">3 cr</span></li><li><div><span class="course-title">HS3000 · Professional Communication</span><span class="course-detail">Lab I1, I2 / Thu 10:00 · Dr. Kandharaja</span></div><span class="credits">2 cr</span></li><li><div><span class="course-title">NC3001 · Intellectual Property Rights</span><span class="course-detail">Timing not listed</span></div><span class="credits">0 cr</span></li></ul></div>
+<div><h2>Registration checks</h2><ul class="notes" style="padding-left:18px;margin-top:10px" id="notes"><li>IPR timing is not announced; it is counted as a 0-credit compulsory subject but not scheduled.</li><li>The timetable includes only published class slots. Additional tutorials or unlisted exams may change compatibility.</li><li>Intelligent Robotic Systems is disabled because you reported core-course overlap. PhD-only and minor-only offerings are disabled.</li><li>Mechanical Engineering courses may also be selected as open electives. The same course cannot count twice.</li><li>A clash-free timetable does not guarantee eligibility, seat allocation, or compliance with the 20% syllabus-overlap rule.</li><li>Information Security: Confirm COT prerequisite.</li></ul><p class="hint">Sources: Electives for Jan 2027, ME 2027 (ME DD AI&R Semester 6), Slot System for Higher Semesters, supplied by you.</p></div>
+</section>
+<footer>Offline planner · Slot-based estimates; confirm final eligibility and schedule with the academic cell.</footer>
+</main>
+<script>
+"use strict";
+const days=["Monday","Tuesday","Wednesday","Thursday","Friday"];
+const times=["08:00","09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00"];
+const ends=["08:50","09:50","10:50","11:50","12:50","13:50","14:50","15:50","16:50","17:50"];
+const slots=[["A","F","D","B","G","Lunch","H1","H2","H3","X1"],["B","G","E","C","A","Lunch","I1","I2","I3","X2"],["C","A","F","D","B","Lunch","J1","J2","J3","X3"],["D","B","G","E","C","Lunch","K1","K2","K3","X4"],["E","C","A","F","D","Lunch","L1","L2","L3","X5"]];
+const palette=[["#dceaff","#1d4b97"],["#d7f3f2","#12686a"],["#fce3e5","#9f2738"],["#ede2fa","#62359b"],["#fff0d8","#9c570e"],["#dff2e3","#22653a"]];
+const course=(id,name,short,dept,credits,theory=[],lab=[],exam=null,extra={},faculty="")=>({id,name,short,dept,credits,theory,lab,exam,faculty,...extra});
+const core=[
+course("DS3001","Prototyping and Testing","Prototyping & Testing","Core",3,[],["K1","K2","K3"],null,{color:5},"Adjunct"),
+course("HS3000","Professional Communication","Professional Communication","Core",2,[],["I1","I2"],null,{fixed:[{day:3,col:2,kind:"Theory"}],color:4},"Dr. Kandharaja"),
+course("NC3001","Intellectual Property Rights","IPR","Core",0,[],[],null,{unscheduled:true})
+];
+const me=[
+course("25ME5012","IIoT and Information Systems in Manufacturing","IIoT","ME",4,["F"],["J1","J2"],"F",{},"Dr. Senthilkumaran K."),
+course("ME5109","Inverse Problems in Engineering","Inverse Problems","ME",4,["A"],[],"A",{},"Dr. Shubhankar Chakraborty"),
+course("ME5105","Advanced Geometric Modelling and CAD","Advanced CAD","ME",4,["A"],[],"A",{},"Dr. P. Pandithevan"),
+course("ME5112","Finite Element Analysis","FEA","ME",4,["C"],[],"C",{},"Prof. Jayabal K."),
+course("ME5128","Thermal Management in EV","Thermal Management EV","ME",4,["D"],[],"D",{},"Prof. B. Raja"),
+course("25ME5013","Sustainable Manufacturing","Sustainable Manufacturing","ME",4,["G"],["L1","L2"],"G",{},"Dr. Kishor Kumar Gajrani"),
+course("ME5130","Continuum Mechanics and Applications","Continuum Mechanics","ME",4,["B"],[],"B",{},"Dr. Siva Prasad A. V. S."),
+course("ME5129","Advanced Fluid Mechanics","Advanced Fluid Mechanics","ME",4,["B"],[],"B",{},"Dr. Karthick S."),
+course("ME5104","Computational Fluid Dynamics","CFD","ME",4,["E","X3"],[],"C",{},"Dr. Vikash Kumar"),
+course("25ME5009","Intelligent Robotic Systems","Intelligent Robotics","ME",4,["D"],[],"D",{restricted:"Excluded: overlaps your future core course"},"Dr. Nagamanikandan G.")
+];
+const cs=[
+course("CS6104","Deep Representation Learning","Deep Representation","CSE",4,["A"],["H3","X1"],"A",{advisory:"Check PG/PhD-level eligibility."},"Dr. J. Umarani"),
+course("CS6100","Network System Design","Network System Design","CSE",4,["G","X4","L1"],[],"G",{exclude:{G:[1]}},"Dr. B. Krishna Priya"),
+course("CS6107","Digital Image Processing","Digital Image Processing","CSE",4,["F"],["L3","X5"],"F",{},"Dr. V. Masilamani"),
+course("CS5011","Information Security","Information Security","CSE",4,["E"],[],"E",{advisory:"Confirm COT prerequisite."},"Dr. Pradeep Kumar"),
+course("CS5015","Human Computer Interaction","HCI","CSE",4,["G","X4"],["L1","L2"],"G",{exclude:{G:[1]}},"Dr. B. Sivaselvan"),
+course("CS3008","Deep Learning","Deep Learning","CSE",4,["A"],["H3","X1"],"A",{},"Dr. Preeth"),
+course("25CS5005","Generative AI and LLMs","Generative AI","CSE",4,["B"],[],"B",{fixed:[{day:0,col:2,kind:"Lab"},{day:0,col:3,kind:"Lab"}]},"Dr. V. Masilamani"),
+course("CS5013","High Performance Computing","HPC","CSE",4,["E"],["J3","X3"],"E",{},"Dr. K. Gnanambiakai"),
+course("INT501","Optimization Techniques","Optimization","CSE",3,["E"],[],"E",{},"Dr. Pandari Venkatesh"),
+course("CS5110","Malware Analysis","Malware Analysis","CSE",4,["D"],["J1","J2"],"D",{exclude:{D:[0]}},"Dr. Pradeep Kumar"),
+course("CS5005","IIoT and Cloud Computing","IIoT & Cloud","CSE",4,["C"],[],"C",{},"Dr. Dinesh Kumar"),
+course("CS5014","Software Engineering and Testing","Software Engineering","CSE",4,["D","J1"],[],"D",{exclude:{D:[0]}},"Dr. R. Preeth"),
+course("CS3009","Reinforcement Learning","Reinforcement Learning","CSE",4,["C"],["I3","X2"],"C",{},"Dr. Rahul Raman"),
+course("CS5112","Interactive Theorem Proving and Program Verification","Theorem Proving","CSE",4,["A"],["H3","X1"],"A",{advisory:"Check PG/PhD-level eligibility and Discrete Mathematics prerequisite."},"Dr. Maithilee"),
+course("CS5113","Introduction to Blockchain Technology","Blockchain","CSE",4,["C"],["I3","X2"],"C",{advisory:"Confirm Computer Networks and OS prerequisites."},"Dr. Sanjeet Kumar Nayak"),
+course("CS5111","Modern Cryptography","Modern Cryptography","CSE",4,["B"],[],"B",{},"Dr. Amalan"),
+course("CS5107","Reconfigurable Computing","Reconfigurable Computing","CSE",4,["F"],["L3","X5"],"F",{},"Dr. Noor Mahammad"),
+course("CS5104","Introduction to Biometrics","Biometrics","CSE",4,["B"],[],"B",{advisory:"Confirm COT prerequisite."},"Dr. Rahul Raman"),
+course("CS5117","Online Learning Algorithms","Online Learning","CSE",4,[],[],null,{restricted:"PhD only"})
+];
+const ece=[
+course("EC5100","Fiber Optic Communication System Design","Fiber Optic Systems","ECE",4,["A"],[],"A"),
+course("EC5118","Power Electronics","Power Electronics","ECE",4,["A"],[],"A"),
+course("EC6104","Quantum Computing and Technology","Quantum Computing","ECE",4,["A"],[],"A"),
+course("EC5025","Switched Mode Power Converters","Power Converters","ECE",4,["F","X2"],[],"F"),
+course("EC5102","SOC Low Power Design and Verification","SoC Low Power","ECE",4,["C"],["K1","K2","K3"],"C"),
+course("ID5100","Energy Storages and Electric Vehicle Systems","Energy Storage & EV","ECE",4,["C"],[],"C"),
+course("BM5100","Biomedical Instrumentation","Biomedical Instrumentation","ECE",4,["F","X2"],[],"F"),
+course("25EC5017","Antenna Theory and Design","Antenna Design","ECE",4,["C"],[],"C"),
+course("25EC5016","Wireless Communication","Wireless Communication","ECE",4,["D"],[],"D"),
+course("25EC5018","RF System Design","RF System Design","ECE",4,["E","X3"],[],"E"),
+course("EC5113","Electromagnetic Interference and Compatibility","EMI & EMC","ECE",4,["F","X2"],[],"F"),
+course("BM5101","Introduction to Biomedical Optics","Biomedical Optics","ECE",4,["C"],["K1","K2","K3"],"C"),
+course("EC4102","Sensors and Embedded Systems","Sensors & Embedded","ECE",4,[],[],null,{restricted:"Only for Minor in IoT students"})
+];
+const sh=[
+course("OPTO","Optoelectronic Devices","Optoelectronic Devices","S&H",3,["A"],[],"A",{noCode:true}),
+course("FIBER","Fiber Optics in Communication","Fiber Optics","S&H",3,["E"],[],"E",{noCode:true}),
+course("25PH2006","Introduction to Quantum Mechanics","Quantum Mechanics","S&H",4,["D"],[],"D"),
+course("MA6103","Stochastic Process","Stochastic Process","S&H",4,[],[],null,{restricted:"PhD only"}),
+course("PH5103","Introductory Quantum Science for Engineers","Quantum Science","S&H",4,[],[],null,{restricted:"PhD only"}),
+course("PH6100","Materials Design for Sensor Systems","Sensor Materials","S&H",4,[],[],null,{restricted:"PhD only"}),
+course("MAT501","Graph Theory","Graph Theory","S&H",4,[],[],null,{restricted:"PhD only"})
+];
+const pm=(day)=>[6,7,8].map(col=>({day,col,kind:"Class",partial:col===8?"16:00–16:30":null}));
+const sidi=[
+course("DS5102","Embedded Kinetic Artwork","Embedded Kinetic Art","SIDI",3,[],[],null,{fixed:pm(1),detail:"Tue 14:00–16:30"}),
+course("DS5101","Design of Medical Devices","Medical Devices","SIDI",3,[],[],null,{fixed:pm(0),detail:"Mon 14:00–16:30"}),
+course("BT5100","Design of Artificial Organs","Artificial Organs","SIDI",4,[],[],null,{fixed:pm(1),detail:"Tue 14:00–16:30"}),
+course("DS5100","Design of Hybrid and Electric Vehicles","Hybrid & Electric Vehicles","SIDI",3,[],[],null,{fixed:pm(0),detail:"Mon 14:00–16:30"})
+];
+const openGroups=[["Mechanical Engineering",me],["Computer Science & Engineering",cs],["Electronics & Communication / interdisciplinary",ece],["Science & Humanities",sh],["Interdisciplinary Design & Innovation",sidi]];
+const catalog=[...core,...me,...cs,...ece,...sh,...sidi];
+const byId=new Map(catalog.map(c=>[c.id,c]));
+const fields=["p0","p1","o0","o1"];
+const defaults=["25ME5012","ME5109","CS5011","CS5111"];
+const el=id=>document.getElementById(id);
+const html=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+function desc(c){
+ let parts=[];
+ if(c.detail)parts.push(c.detail);
+ else{if(c.theory.length)parts.push(c.theory.join(", ")+(Object.keys(c.exclude||{}).length?" (exceptions apply)":""));if(c.lab.length)parts.push("Lab "+c.lab.join(", "));if(c.fixed?.length)parts.push(c.id==="25CS5005"?"Mon 10–11:50 (lab)":c.id==="HS3000"?"Thu 10:00":"Fixed class");}
+ return parts.join(" / ")||"Timing not listed";
+}
+function init(){
+ fields.forEach((id,i)=>{
+  const s=el(id);
+  s.addEventListener("change",render);
+ });
+ let saved;
+ try{saved=JSON.parse(localStorage.getItem("iiitdm-2027-me24i1-v1")||"null")}catch{}
+ setChoices(Array.isArray(saved)&&saved.length===4?saved:defaults);
+ el("reset").onclick=()=>setChoices(defaults);
+ el("clear").onclick=()=>setChoices(["","","",""]);
+ el("showSlots").onchange=render;
+ el("print").onclick=()=>window.print();
+ el("png").onclick=downloadPNG;
+}
+function setChoices(values){
+ const used=new Set();
+ fields.forEach((id,i)=>{
+  const s=el(id),c=byId.get(values[i]),o=[...s.options].find(x=>x.value===values[i]);
+  const valid=!!o&&!!c&&!c.restricted&&!used.has(c.id);
+  s.value=valid?c.id:"";
+  if(valid)used.add(c.id);
+ });render();
+}
+function getSelected(){
+ const used=new Set();return fields.map((id,i)=>{
+  const val=el(id).value,c=byId.get(val);if(!c||c.restricted||used.has(val))return null;used.add(val);return {...c,color:i};
+ }).filter(Boolean);
+}
+function buildModel(){
+ const selected=getSelected(),all=[...selected,...core],grid=slots.map(row=>row.map(()=>[]));
+ function add(c,d,j,kind,partial){if(!grid[d]||!grid[d][j]||slots[d][j]==="Lunch")return;const a=grid[d][j];const old=a.find(x=>x.c.id===c.id);if(old){if(kind==="Lab")old.kind=kind;return}a.push({c,kind,partial});}
+ all.forEach(c=>{
+  slots.forEach((row,d)=>row.forEach((s,j)=>{
+   if(c.theory.includes(s)&&!(c.exclude?.[s]||[]).includes(d))add(c,d,j,"Theory");
+   if(c.lab.includes(s))add(c,d,j,c.id==="DS3001"?"Practice":c.id==="HS3000"?"Practice":"Lab");
+  }));(c.fixed||[]).forEach(v=>add(c,v.day,v.col,v.kind,v.partial));
+ });
+ const conflicts=[];let occupied=0;
+ grid.forEach((row,d)=>row.forEach((cell,j)=>{if(cell.length)occupied++;if(cell.length>1)conflicts.push({d,j,cell})}));
+ const examMap={};selected.forEach(c=>{if(c.exam)(examMap[c.exam]??=[]).push(c)});
+ const examConflicts=Object.entries(examMap).filter(([_,l])=>l.length>1);
+ const overlap=selected.some(c=>c.id==="25ME5012")&&selected.some(c=>c.id==="CS5005");
+ return {selected,all,grid,conflicts,examConflicts,overlap,occupied,credits:all.reduce((n,c)=>n+c.credits,0)};
+}
+let model;
+function render(){
+ // Ensure a unique course selection, even if saved values were duplicated.
+ const used=new Set();
+ fields.forEach(id=>{
+  const s=el(id),c=byId.get(s.value);
+  if(!c||c.restricted||used.has(s.value))s.value="";
+  else used.add(s.value);
+ });
+ fields.forEach(id=>{
+  const s=el(id);
+  const others=new Set(fields.filter(other=>other!==id).map(other=>el(other).value).filter(Boolean));
+  for(const o of s.options){const c=byId.get(o.value);o.disabled=!!c?.restricted||!!o.value&&others.has(o.value);}
+  const c=byId.get(s.value);
+  el(id+"meta").textContent=c?desc(c)+" · "+(c.exam?"Exam "+c.exam:"Exam TBA"):"No course selected";
+ });
+ model=buildModel();
+ const {selected,all,grid,conflicts,examConflicts,overlap,credits,occupied}=model;
+ try{localStorage.setItem("iiitdm-2027-me24i1-v1",JSON.stringify(fields.map(id=>el(id).value)))}catch{}
+ el("stats").innerHTML=[
+ ["Total credits",credits,""],["Electives selected",selected.length+"/4",""],["Occupied periods/week",occupied,""],["Class clashes",conflicts.length,conflicts.length?"bad":"good"],["Exam slot clashes",examConflicts.length,examConflicts.length?"bad":"good"]
+ ].map(([l,v,s])=>'<div class="stat"><span>'+l+'</span><strong class="'+s+'">'+v+'</strong></div>').join("");
+ const bad=conflicts.length||examConflicts.length, incomplete=selected.length<4, warning=overlap||incomplete;
+ const status=el("status");status.className="status"+(bad?" error":warning?" warn":"");
+ const messages=conflicts.map(({d,j,cell})=>days[d]+" "+times[j]+"–"+ends[j]+" ("+slots[d][j]+"): "+cell.map(x=>x.c.name).join(" / "));
+ examConflicts.forEach(([s,l])=>messages.push("Exam slot "+s+": "+l.map(c=>c.name).join(" / ")));
+ if(overlap)messages.push("Potential syllabus overlap: mechanical IIoT and IIoT & Cloud Computing. Obtain approval.");
+ if(incomplete)messages.push("Select all four electives to complete the plan.");
+ status.innerHTML="<strong>"+(bad?"Timetable conflict detected":warning?"Check your selection":"No known class or exam-slot clashes")+"</strong>"+(messages.length?"<ul>"+messages.map(m=>"<li>"+html(m)+"</li>").join("")+"</ul>":" · Subject to IPR and any unlisted tutorial or exam timings.");
+ el("legend").innerHTML=all.filter(c=>!c.unscheduled).map(c=>'<span class="legend-item"><span class="dot" style="background:'+palette[c.color][1]+'"></span>'+html(c.name)+'</span>').join("");
+ const headers='<thead><tr><th scope="col">Day / Time</th>'+times.map((t,j)=>'<th scope="col">'+t+'<span class="end">'+ends[j]+'</span></th>').join("")+'</tr></thead>';
+ const show=el("showSlots").checked;
+ const body='<tbody>'+days.map((day,d)=>'<tr><th scope="row">'+day+'</th>'+grid[d].map((cell,j)=>{
+  const slot=slots[d][j];if(slot==="Lunch")return '<td class="lunch">LUNCH</td>';
+  if(!cell.length)return '<td class="free">Free'+(show?'<span class="slot">'+slot+'</span>':"")+'</td>';
+  return '<td class="'+(cell.length>1?'conflict':'')+'">'+cell.map(({c,kind,partial})=>{const [fill,fg]=palette[c.color];return '<div class="block" style="--fill:'+fill+';--fg:'+fg+'" title="'+html(c.name+' · '+kind+(partial?' · '+partial:''))+'">'+html(c.short)+(kind==="Lab"?" · Lab":"")+'<small>'+html(slot+(partial?' · '+partial:''))+'</small></div>'}).join("")+'</td>';
+ }).join("")+'</tr>').join("")+'</tbody>';
+ el("timetable").innerHTML=headers+body;
+ el("courseList").innerHTML=all.map(c=>'<li><div><span class="course-title">'+html((c.noCode?"":c.id+" · ")+c.name)+'</span><span class="course-detail">'+html(desc(c)+(c.faculty?" · "+c.faculty:"")+(c.exam?" · Exam "+c.exam:""))+'</span></div><span class="credits">'+c.credits+' cr</span></li>').join("");
+ let notes=["IPR timing is not announced; it is counted as a 0-credit compulsory subject but not scheduled.","The timetable includes only published class slots. Additional tutorials or unlisted exams may change compatibility.","Intelligent Robotic Systems is disabled because you reported core-course overlap. PhD-only and minor-only offerings are disabled.","Mechanical Engineering courses may also be selected as open electives. The same course cannot count twice.","A clash-free timetable does not guarantee eligibility, seat allocation, or compliance with the 20% syllabus-overlap rule."];
+ if(overlap)notes.unshift("Mechanical IIoT and CSE IIoT & Cloud Computing may overlap substantially.");
+ selected.filter(c=>c.advisory).forEach(c=>notes.push(c.name+": "+c.advisory));
+ el("notes").innerHTML=notes.map(n=>'<li>'+html(n)+'</li>').join("");
+}
+function downloadPNG(){
+ const {all,grid,conflicts,examConflicts,credits,occupied,selected,overlap}=model;
+ const canvas=document.createElement("canvas"),W=2480,baseH=1190;
+ const lines=Math.ceil(all.length/2);canvas.width=W;canvas.height=baseH+lines*64;
+ const x=canvas.getContext("2d");const H=canvas.height;
+ const fill=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)};
+ const text=(v,a,b,size=25,color="#18314e",bold=false,align="left")=>{x.font=(bold?"700 ":"400 ")+size+"px Arial,sans-serif";x.fillStyle=color;x.textAlign=align;x.textBaseline="middle";x.fillText(String(v),a,b)};
+ const wrap=(value,width,size,bold=true)=>{x.font=(bold?"700 ":"400 ")+size+"px Arial,sans-serif";let line="",out=[];for(const word of value.split(" ")){const test=line?line+" "+word:word;if(line&&x.measureText(test).width>width){out.push(line);line=word}else line=test}if(line)out.push(line);return out};
+ fill("#f7f9fc",0,0,W,H);fill("#17375c",0,0,W,12);
+ text("SEMESTER 6  |  WEEKLY TIMETABLE",60,75,49,"#17375c",true);
+ text("IIITDM Kancheepuram · ME DD AI & Robotics · Jan–May 2027",60,135,28,"#63748a");
+ text(credits+" CREDITS  ·  "+selected.length+"/4 ELECTIVES",2420,78,25,"#17375c",true,"right");
+ const left=60,top=190,dayW=230,cw=213,hh=76,rh=123,gap=5;
+ fill("#17375c",left,top,dayW-gap,hh);text("DAY / TIME",left+dayW/2,top+hh/2,24,"white",true,"center");
+ times.forEach((t,j)=>{let a=left+dayW+j*cw;fill("#17375c",a,top,cw-gap,hh);text(t,a+(cw-gap)/2,top+25,26,"white",true,"center");text(ends[j],a+(cw-gap)/2,top+53,20,"#cbd9ea",false,"center")});
+ days.forEach((day,d)=>{let b=top+hh+gap+d*rh;fill("#e9eef6",left,b,dayW-gap,rh-gap);text(day.toUpperCase(),left+13,b+(rh-gap)/2,26,"#17375c",true);
+ grid[d].forEach((cell,j)=>{let a=left+dayW+j*cw,mid=a+(cw-gap)/2,slot=slots[d][j];if(slot==="Lunch"){fill("#e4e8ee",a,b,cw-gap,rh-gap);text("LUNCH",mid,b+58,23,"#63748a",true,"center");return}
+ if(!cell.length){fill("white",a,b,cw-gap,rh-gap);text("Free",mid,b+47,23,"#8799ad",false,"center");if(el("showSlots").checked)text(slot,mid,b+78,18,"#8799ad",false,"center");return}
+ if(cell.length>1){fill("#ffcccc",a,b,cw-gap,rh-gap);let each=(rh-gap-6)/cell.length;cell.forEach(({c,kind},k)=>{let yy=b+3+k*each;let [bg,fg]=palette[c.color];fill(bg,a+3,yy,cw-gap-6,each-3);let ls=wrap(c.short+(kind==="Lab"?" Lab":""),cw-18,15);ls.slice(0,2).forEach((s,z)=>text(s,mid,yy+Math.min(each/2,17+z*16),15,fg,true,"center"))});return}
+ const {c,kind,partial}=cell[0],[bg,fg]=palette[c.color];fill(bg,a,b,cw-gap,rh-gap);fill(fg,a,b,5,rh-gap);
+ const ls=wrap(c.short+(kind==="Lab"?" Lab":""),cw-18,20);ls.slice(0,3).forEach((s,z)=>text(s,mid,b+25+z*23,20,fg,true,"center"));text(slot+(partial?" · "+partial:""),mid,b+100,16,fg,false,"center");
+ })});
+ let keyY=top+hh+gap+5*rh+33;text("COURSE KEY",60,keyY,27,"#17375c",true);
+ all.forEach((c,i)=>{let a=60+(i%2)*1190,b=keyY+42+Math.floor(i/2)*64;let color=c.color===undefined?"#8190a3":palette[c.color][1];fill(color,a,b-12,25,25);const title=(c.noCode?"":c.id+"  ")+c.name;let size=24;while(size>15){x.font="700 "+size+"px Arial";if(x.measureText(title).width<1120)break;size--}text(title,a+39,b,size,"#18314e",true);text(c.credits+" credits · "+desc(c),a+39,b+28,19,"#63748a")});
+ let noteY=keyY+52+lines*64;text(occupied+" occupied periods/week · "+conflicts.length+" overlapping class periods · "+examConflicts.length+" conflicting exam slots",60,noteY,24,conflicts.length||examConflicts.length?"#b12c3b":"#17375c",true);
+ text((overlap?"Potential IIoT syllabus overlap. ":"")+"IPR / unlisted tutorial and exam timings are not scheduled. Verify eligibility and seat allocation.",60,noteY+44,22,"#63748a");
+ const link=document.createElement("a");link.download="Semester_6_Custom_Timetable.png";link.href=canvas.toDataURL("image/png");link.click();
+}
+try { init(); el("runtimeNotice").hidden = true; } catch (error) { console.error(error); el("runtimeNotice").innerHTML = "<strong>Interactive planner could not start.</strong> Open this downloaded file in a full browser with JavaScript enabled."; }
+</script>
+</body>
+</html>
