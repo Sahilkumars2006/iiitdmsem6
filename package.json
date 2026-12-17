@@ -1,0 +1,19 @@
+{
+  "name": "semester-6-timetable-planner",
+  "version": "1.0.0",
+  "description": "IIITDM Semester 6 Elective Timetable Planner",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "echo 'No linting configured yet'",
+    "test": "echo 'No tests configured yet'"
+  },
+  "dependencies": {
+    "@vercel/analytics": "^1.1.1"
+  },
+  "devDependencies": {
+    "vite": "^5.0.0"
+  }
+}
